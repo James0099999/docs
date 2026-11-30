@@ -41,7 +41,7 @@ POST /v1/game/launch
 </ParamField>
 
 <ParamField body="isStreamer" type="bool" required>
-  玩家退出游戏后跳转的 URL。若 isStreamer 为 true，则该玩家的报表不计入代理报表，且玩家 RTP 可超过 100%。
+  玩家退出游戏后跳转的 URL。若 isStreamer 为 true，则该玩家的报表不计入代理报表，且玩家 RTP 可超过 100%。如果播放器在创建时设置了 `isStreamer`，则后续无法对其进行更改。此外，也无法将普通播放器更改为 `isStreamer` 模式。
 </ParamField>
 
 <ParamField body="payoutRate" type="number">

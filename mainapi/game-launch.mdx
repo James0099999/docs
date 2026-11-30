@@ -43,7 +43,7 @@ POST /v1/game/launch
 </ParamField>
 
 <ParamField body="isStreamer" type="bool" required>
-  If isStreamer is true, the player's report is not considered to agent’s report, and the player can have more than 100% RTP.
+  If isStreamer is true, the player's report is not considered to agent’s report, and the player can have more than 100% RTP. If the player is created with isStreamer, it can not be changed later. You also cannot change a normal player to isStreamer.
 </ParamField>
 
 <ParamField body="payoutRate" type="number">
