@@ -24,11 +24,11 @@ The `bet` callback is sent when a player places a bet. Your server must deduct t
   Unique identifier of the player from your system.
 </ParamField>
 
-<ParamField body="roundId" type="long" required>
+<ParamField body="roundId" type="integer(64it)" required>
   Unique reference of the game round.
 </ParamField>
 
-<ParamField body="providerId" type="integer(64it)" required>
+<ParamField body="providerId" type="number" required>
   Unique identifier of the game provider in our system.
 </ParamField>
 
