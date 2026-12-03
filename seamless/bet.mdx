@@ -8,7 +8,7 @@ The `bet` callback is sent when a player places a bet. Your server must deduct t
 
 - **URL:** Your configured Callback URL(ex: [**_https://mycallback.com/cb_**](https://mycallback.com/cb))
 - **Method:** POST
-- **Headers:** `X-Request-Signature`, `Content-Type`, `Accept`
+- **Headers:** `X-Request-Signature`, `Content-Type`
 
 ## Request parameters
 
@@ -39,7 +39,7 @@ The `bet` callback is sent when a player places a bet. Your server must deduct t
 <ParamField body="amount" type="number" required>
   Bet amount to deduct from the player's balance.
 
-  0 whe` bonusId` is greater than 0 (free spin bonus).
+  0 when` bonusId` is greater than 0 (free spin bonus).
 </ParamField>
 
 <ParamField body="isBonusBuy" type="bool" required>

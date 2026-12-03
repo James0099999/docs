@@ -8,7 +8,7 @@ The `cancel` callback is sent when a player's bet fails to complete — due to n
 
 - **URL:** Your configured Callback URL(ex: [**_https://mycallback.com/cb_**](https://mycallback.com/cb))
 - **Method:** POST
-- **Headers:** `X-Request-Signature`, `Content-Type`, `Accept`
+- **Headers:** `X-Request-Signature`, `Content-Type`
 
 ## Request parameters
 
@@ -67,6 +67,8 @@ Your server must respond with HTTP 200 and a JSON body containing the following 
   Respond within 20 seconds. If the request times out, the HTTP status is not 200, the body cannot be parsed, or `statusCode` is `ERR_UNKNOWN`, we resend the same request up to 10 more times (11 in total), at least 10 seconds apart.
 
   `OK`, `ERR_TRANSACTION_DOES_NOT_EXIST`, and `ERR_TRANSACTION_ROLLED_BACK` complete the cancellation. Any other error status is final and is not retried.
+
+  Use `transactionId` to locate the original bet in your database. If it was never recorded, return `OK` or `ERR_TRANSACTION_DOES_NOT_EXIST` with the current balance. There is nothing to refund.
 </Warning>
 
 ## Examples

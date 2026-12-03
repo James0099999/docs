@@ -43,11 +43,11 @@ POST /v1/game/launch
 <ParamField body="isStreamer" type="bool">
   若 isStreamer 为 true，则该玩家的报表不计入代理报表，且玩家 RTP 可超过 100%。如果播放器在创建时设置了 `isStreamer`，则后续无法对其进行更改。此外，也无法将普通播放器更改为 `isStreamer` 模式。
 
-  可选，默认值：空
+  可选，默认值：false
 </ParamField>
 
 <ParamField body="payoutRate" type="number">
-  以百分比表示的返还率（RTP）。允许范围：`10` 至 `99`（支持小数，例如 `96.5`）。若未指定，则使用通过“RTP 变更 API”（RTP Change API）配置的返还率，或代理商所设定的返还率。`payoutRate` 不会影响 `isStreamer` 属性。
+  以百分比表示的返还率（RTP）。允许范围：`50` 至 `99`（支持小数，例如 `96.5`）。若未指定，则使用通过“RTP 变更 API”（RTP Change API）配置的返还率，或代理商所设定的返还率。`payoutRate` 不会影响 `isStreamer` 属性。
 </ParamField>
 
 ## Example Request

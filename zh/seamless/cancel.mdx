@@ -8,7 +8,7 @@ title: "Cancel"
 
 - **URL:** 你配置的 Callback URL(ex: [**_https://mycallback.com/cb_**](https://mycallback.com/cb))
 - **Method:** POST
-- **Headers:** `X-Request-Signature`, `Content-Type`, `Accept`
+- **Headers:** `X-Request-Signature`, `Content-Type`
 
 ## Request parameters
 
@@ -67,6 +67,8 @@ title: "Cancel"
   请在 20 秒内做出响应。若请求超时、HTTP 状态码非 200、响应体无法解析，或 `statusCode` 为 `ERR_UNKNOWN`，系统将重新发送同一请求（最多重试 10 次，总计 11 次尝试），且每次重试间隔至少为 10 秒。
 
   当返回 `OK`、`ERR_TRANSACTION_DOES_NOT_EXIST` 或 `ERR_TRANSACTION_ROLLED_BACK` 时，取消操作即告完成。若出现其他错误状态，则视为最终结果，不再进行重试。
+
+  使用 `transactionId` 在您的数据库中查找原始投注记录。如果未找到该记录，请返回 `OK` 或 `ERR_TRANSACTION_DOES_NOT_EXIST`，并附上当前余额。无需进行任何退款。
 </Warning>
 
 ## Examples
