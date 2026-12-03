@@ -42,14 +42,6 @@ curl --request GET \
   --header "Content-Type: application/json"
 ```
 
-## System security
-
-Simultaneous calls from the same agent are limited to **50 concurrent requests**. If you exceed this limit, the API returns the error code `SERVER_IS_BUSY (1018)`.
-
-<Warning>
-  When you receive `SERVER_IS_BUSY (1018)`, do not retry immediately. Wait for your existing in-flight requests to complete before sending new ones.
-</Warning>
-
 ## IP restriction
 
 The API only accepts requests from server IP addresses that you register in the **\[Settings\]** page of the back office. Enter each allowed IP address separated by a newline, for example:

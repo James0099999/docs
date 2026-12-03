@@ -54,6 +54,10 @@ The `bet` callback is sent when a player places a bet. Your server must deduct t
   Unix timestamp of the request.
 </ParamField>
 
+<Warning>
+  `transactionId` and `roundId` are 64-bit integers. In JavaScript, parse them with a big-integer-safe JSON parser, because `JSON.parse` loses precision above 2^53 - 1.
+</Warning>
+
 ## Response fields
 
 Your server must respond with HTTP 200 and a JSON body containing the following fields:

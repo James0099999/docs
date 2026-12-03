@@ -54,6 +54,10 @@ title: "Bet"
   请求的 Unix 时间戳
 </ParamField>
 
+<Warning>
+  `transactionId` 和 `roundId` 为 64 位整数。在 JavaScript 中，请使用支持大整数（BigInt）的 JSON 解析器来解析这些字段，因为原生的 `JSON.parse` 在数值超过 2^53 - 1 时会丢失精度。
+</Warning>
+
 ## Response fields
 
 您的服务器必须以 HTTP 200 响应，并在 JSON 正文中包含以下字段：

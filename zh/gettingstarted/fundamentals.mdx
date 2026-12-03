@@ -42,14 +42,6 @@ curl --request GET \
   --header "Content-Type: application/json"
 ```
 
-## 系统安全
-
-同一代理的并发请求上限为 50。超出该限制时，API 将返回错误码 `SERVER_IS_BUSY（1018）`。
-
-<Warning>
-  收到 `SERVER_IS_BUSY (1018)` 时，请勿立即重试。应等待已发出的请求完成后再发送新请求。
-</Warning>
-
 ## IP 限制
 
 API 仅接受来自您在后台 **\[设置\]** 页面登记的服务器 IP 地址的请求。请将每个允许的 IP 地址按换行分隔填写，例如：
