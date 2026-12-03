@@ -2,7 +2,7 @@
 title: "Get Game List"
 ---
 
-使用此接口，可从指定供应商获取您运营商账户下可用的全部游戏。响应包含游戏代码（用于启动游戏）、显示名称、缩略图 URL、游戏类型以及维护状态。您可用这些数据填充游戏大厅 UI，并按类型或可用性筛选或标注游戏。
+使用此接口可获取特定提供商旗下、可供您的运营商账户使用的所有游戏。响应内容包含游戏代码（用于启动游戏）、显示名称以及缩略图链接。您可以利用这些数据来构建游戏大厅的界面。
 
 ## Request
 
@@ -78,8 +78,8 @@ curl --request GET \
   指定供应商下可用游戏对象的数组。
 
   <Expandable title="data[]">
-    <ResponseField name="gameID" type="string">
-      游戏的唯一标识符（game id）。调用 [Launch Game](https://docs.igamingace.com/zh/api-reference/games/game-launch) 时，请将此值作为 `gameId` 传入。
+    <ResponseField name="gameID" type="number">
+      游戏的唯一标识符（game id）。调用 [Launch Game](https://docs.igamingace.com/zh/mainapi/game-launch) 时，请将此值作为 `gameId` 传入。
     </ResponseField>
 
     <ResponseField name="gameName" type="string">
@@ -95,7 +95,7 @@ curl --request GET \
     </ResponseField>
 
     <ResponseField name="freeBonusMeta" type="object">
-      用于奖金调用（免费游戏）。创建免费游戏时，运营商应指定免费游戏的基础投注金额，该金额应为 “betUnit” 的倍数，且应小于 “maxMultiple”。
+      PG Soft 游戏返回 `NULL`。用于奖金调用（免费游戏）。创建免费游戏时，运营商应指定免费游戏的基础投注金额，该金额应为 “betUnit” 的倍数，且应小于 “maxMultiple”。
     </ResponseField>
 
     <ResponseField name="publishDate" type="string">

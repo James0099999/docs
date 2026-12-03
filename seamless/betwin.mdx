@@ -2,7 +2,7 @@
 title: "BetWin"
 ---
 
-The `betwin` callback is sent when a player's bet and its outcome complete in a single atomic operation. Your implementation must deduct `betAmount` from the player's balance and add `winAmount` in one transaction — both operations succeed or neither does. This endpoint is used in game types where the bet and outcome are determined simultaneously, avoiding the need for a separate `withdraw` followed by a `deposit`.
+The `betwin` callback is sent when a player's bet and its outcome complete in a single atomic operation. Your implementation must deduct `betAmount` from the player's balance and add `winAmount` in one transaction — both operations succeed or neither does. This endpoint is used in game types where the bet and outcome are determined simultaneously, avoiding the need for a separate `bet`followed by a `win`.
 
 **_No need to add "BetWin" at the end of your callback URL; you can get the request body "command" to identify which callback is coming._**
 
@@ -16,7 +16,7 @@ The `betwin` callback is sent when a player's bet and its outcome complete in a 
   Always `"betwin"` for this callback type.
 </ParamField>
 
-<ParamField body="transactionId" type="long" required>
+<ParamField body="transactionId" type="integer(64bit)" required>
   Unique reference of the transaction created in our system. Use this to enforce idempotency.
 </ParamField>
 
@@ -24,7 +24,7 @@ The `betwin` callback is sent when a player's bet and its outcome complete in a 
   Unique identifier of the player from your system.
 </ParamField>
 
-<ParamField body="roundId" type="long" required>
+<ParamField body="roundId" type="integer(64bit)" required>
   Unique reference of the game round.
 </ParamField>
 
@@ -37,11 +37,11 @@ The `betwin` callback is sent when a player's bet and its outcome complete in a 
 </ParamField>
 
 <ParamField body="betAmount" type="number" required>
-  Player currency code per ISO-4217 (e.g., `EUR`, `USD`).
+  Bet amount to deduct from the player's balance. `0` when `bonusId` is greater than 0 (free spin bonus).
 </ParamField>
 
 <ParamField body="winAmount" type="number" required>
-  Bet amount to deduct from the player's balance.
+  Win amount to add to the player's balance. Can be `0`.
 </ParamField>
 
 <ParamField body="bonusId" type="long" required>
@@ -57,7 +57,7 @@ The `betwin` callback is sent when a player's bet and its outcome complete in a 
 Your server must respond with HTTP 200 and a JSON body containing the following fields:
 
 <ResponseField name="balance" type="number" required>
-  The player's updated balance after the bet is deducted.
+  The player's balance after the bet is deducted and the win is added.
 </ResponseField>
 
 <ResponseField name="statusCode" type="string" required>
@@ -72,10 +72,24 @@ Your server must respond with HTTP 200 and a JSON body containing the following 
 | `ERR_NOT_AUTHENTICATED` | The player is not authenticated |
 | `ERR_NOT_ENOUGH_MONEY` | The player's account has insufficient funds |
 | `ERR_INTEGRITY_CHECK_FAILED` | Message integrity check failed |
+| `ERR_INVALID_ACCOUNT` | Account is invalid |
+| `ERR_INVALID_PLAYER_ID` | Player ID is invalid |
 | `ERR_UNKNOWN` | Internal server error |
 
 <Warning>
-  Your response must be returned within **3 seconds**. If the request times out or returns an error, we will **not** retry — a `cancel` callback will be sent instead to revert the game round. An unsuccessful bet also cancels the current round, preventing the player from proceeding further.
+  Respond within 20 seconds. A bet is never retried.
+
+  If the result of a bet is unknown, we send a `cancel` callback with the same `transactionId`. The result is unknown when the request times out, the HTTP status is not 200, the body cannot be parsed, `statusCode` is missing, or `statusCode` is an error not listed below.
+
+  No `cancel` is sent for the following status codes, because they mean the bet was rejected and nothing was deducted:
+
+  - `ERR_NOT_ENOUGH_MONEY`
+  - `ERR_NOT_AUTHENTICATED`
+  - `ERR_INVALID_ACCOUNT`
+  - `ERR_INVALID_PLAYER_ID`
+  - `ERR_INTEGRITY_CHECK_FAILED`
+
+  Do not return any of these codes after the bet has been deducted.
 </Warning>
 
 ## Examples
@@ -84,10 +98,10 @@ Your server must respond with HTTP 200 and a JSON body containing the following 
 
 ```json Request
 {
-  "command": "bet",
-  "transactionId": "SP215202",
+  "command": "betwin",
+  "transactionId": 7933428939362304,
   "playerId": "player_88888",
-  "roundId": "65215842315484512",
+  "roundId": 65215842315484512,
   "providerId": 1,
   "gameCode": 655,
   "betAmount": 10,

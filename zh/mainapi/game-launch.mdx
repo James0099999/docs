@@ -36,12 +36,14 @@ POST /v1/game/launch
   游戏界面的语言代码（例如 `en`）。在供应商支持的情况下，游戏 UI 将以此语言呈现。
 </ParamField>
 
-<ParamField body="returnUrl" type="string" required>
-  URL to redirect the player after they exit the game.
+<ParamField body="returnUrl" type="string">
+  玩家退出游戏后跳转的 URL。可选，默认值：空。
 </ParamField>
 
-<ParamField body="isStreamer" type="bool" required>
-  玩家退出游戏后跳转的 URL。若 isStreamer 为 true，则该玩家的报表不计入代理报表，且玩家 RTP 可超过 100%。如果播放器在创建时设置了 `isStreamer`，则后续无法对其进行更改。此外，也无法将普通播放器更改为 `isStreamer` 模式。
+<ParamField body="isStreamer" type="bool">
+  若 isStreamer 为 true，则该玩家的报表不计入代理报表，且玩家 RTP 可超过 100%。如果播放器在创建时设置了 `isStreamer`，则后续无法对其进行更改。此外，也无法将普通播放器更改为 `isStreamer` 模式。
+
+  可选，默认值：空
 </ParamField>
 
 <ParamField body="payoutRate" type="number">

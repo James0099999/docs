@@ -2,7 +2,7 @@
 title: "Get Game List"
 ---
 
-Use this endpoint to retrieve all games available to your operator account from a specific provider. The response includes the game code (used to launch a game), display name, thumbnail image URL, game type, and maintenance status. You can use this data to populate your game lobby UI and filter or badge games by type or availability.
+Use this endpoint to retrieve all games available to your operator account from a specific provider. The response includes the game code (used to launch a game), display name, thumbnail image URL. You can use this data to populate your game lobby UI.
 
 ## Request
 
@@ -78,8 +78,8 @@ curl --request GET \
   Array of game objects available from the specified provider.
 
   <Expandable title="data[]">
-    <ResponseField name="gameID" type="string">
-      Unique game identifier (game id). Pass this value as `gameId` when calling [Launch Game](https://docs.igamingace.com/api-reference/games/game-launch).
+    <ResponseField name="gameID" type="number">
+      Unique game identifier (game id). Pass this value as `gameId` when calling [Launch Game](https://docs.igamingace.com/mainapi/game-launch).
     </ResponseField>
 
     <ResponseField name="gameName" type="string">
@@ -95,7 +95,7 @@ curl --request GET \
     </ResponseField>
 
     <ResponseField name="freeBonusMeta" type="object">
-      This is for bonus call (free game). When creating free games, operators should specify base bet amount for free game which should be multiple of “betUnit” and should be less than “maxMultiple”.
+      null for PG Soft games. This is for bonus call (free game). When creating free games, operators should specify base bet amount for free game which should be multiple of “betUnit” and should be less than “maxMultiple”.
     </ResponseField>
 
     <ResponseField name="publishDate" type="string">

@@ -2,7 +2,7 @@
 title: "Balance"
 ---
 
-We send the `balance` callback when a player launches a game and every minute during gameplay to keep their displayed balance up to date. Before returning the player's balance, you must verify that the player's session is still active and authenticated. Any status code other than `OK` terminates the current process flow and displays an error message to the player.
+We send the `balance` callback when a player launches a game. Before returning the player's balance, you must verify that the player's session is still active and authenticated. Any status code other than `OK` terminates the current process flow and displays an error message to the player.
 
 **_No need to add "Balance" at the end of your callback URL; you can get the request body "command" to identify which callback is coming._**
 
@@ -67,6 +67,7 @@ Your server must respond with HTTP 200 and a JSON body containing the following 
 {
   "command": "balance",
   "playerId": "1101",
+  "providerId": 1,
   "gameCode": 65,
   "timestamp": 1586335186372
 }

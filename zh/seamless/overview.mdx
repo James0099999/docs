@@ -11,8 +11,7 @@ title: "Overview"
 | Key | Value | Description |
 | :-- | :-- | :-- |
 | `X-Request-Signature` | `Hash string` | `Signature string issued by our API. ` |
-| `Accept` | `application/json` | `Accept: application/json` |
-| `Content-Type` | `application/json` | `Content-Type: application/json` |
+| `Content-Type` | `application/json; charset=utf-8` | `Content-Type: application/json; charset=utf-8` |
 
 ## **验证回调请求签名**
 
@@ -22,11 +21,12 @@ title: "Overview"
 
 ```javascript
 const crypto = require('crypto');
-const apiToken = "my_super_secret_token";
-const data = "1500,USD,user123,1713792000";
-const hmac = crypto.createHmac('sha512', apiToken)
-                   .update(data)
-                   .digest('base64');
+
+function signature(rawBody, apiToken) {
+  return crypto.createHmac('sha512', apiToken)
+	.update(rawBody)
+	.digest('base64');
+}
 ```
 
 将你生成的哈希字符串与 `X-Request-Signature` 请求头中提供的值进行比较。若两者不匹配，则表明该请求可能已被恶意方篡改或伪造。

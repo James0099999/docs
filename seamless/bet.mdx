@@ -16,7 +16,7 @@ The `bet` callback is sent when a player places a bet. Your server must deduct t
   Always `"bet"` for this callback type.
 </ParamField>
 
-<ParamField body="transactionId" type="long" required>
+<ParamField body="transactionId" type="integer(64bit)" required>
   Unique reference of the transaction created in our system. Use this to enforce idempotency.
 </ParamField>
 
@@ -28,7 +28,7 @@ The `bet` callback is sent when a player places a bet. Your server must deduct t
   Unique reference of the game round.
 </ParamField>
 
-<ParamField body="providerId" type="number" required>
+<ParamField body="providerId" type="integer(64it)" required>
   Unique identifier of the game provider in our system.
 </ParamField>
 
@@ -36,16 +36,14 @@ The `bet` callback is sent when a player places a bet. Your server must deduct t
   Unique game id of the game in our system.
 </ParamField>
 
-<ParamField body="currency" type="string" required>
-  Player currency code per ISO-4217 (e.g., `EUR`, `USD`).
-</ParamField>
-
 <ParamField body="amount" type="number" required>
   Bet amount to deduct from the player's balance.
+
+  0 whe` bonusId` is greater than 0 (free spin bonus).
 </ParamField>
 
-<ParamField body="isBonusBusy" type="bool" required>
-  Indicates If player got the bonus or not.
+<ParamField body="isBonusBuy" type="bool" required>
+  `true `if the bet is a bonus buy (purchase of a bonus feature).
 </ParamField>
 
 <ParamField body="bonusId" type="long" required>
@@ -76,10 +74,24 @@ Your server must respond with HTTP 200 and a JSON body containing the following 
 | `ERR_NOT_AUTHENTICATED` | The player is not authenticated |
 | `ERR_NOT_ENOUGH_MONEY` | The player's account has insufficient funds |
 | `ERR_INTEGRITY_CHECK_FAILED` | Message integrity check failed |
+| `ERR_INVALID_ACCOUNT` | Account is invalid |
+| `ERR_INVALID_PLAYER_ID` | Player ID is invalid |
 | `ERR_UNKNOWN` | Internal server error |
 
 <Warning>
-  Your response must be returned within **3 seconds**. If the request times out or returns an error, we will **not** retry — a `cancel` callback will be sent instead to revert the game round. An unsuccessful bet also cancels the current round, preventing the player from proceeding further.
+  Respond within 20 seconds. A bet is never retried.
+
+  If the result of a bet is unknown, we send a `cancel` callback with the same `transactionId`. The result is unknown when the request times out, the HTTP status is not 200, the body cannot be parsed, `statusCode` is missing, or `statusCode` is an error not listed below.
+
+  No `cancel` is sent for the following status codes, because they mean the bet was rejected and nothing was deducted:
+
+  - `ERR_NOT_ENOUGH_MONEY`
+  - `ERR_NOT_AUTHENTICATED`
+  - `ERR_INVALID_ACCOUNT`
+  - `ERR_INVALID_PLAYER_ID`
+  - `ERR_INTEGRITY_CHECK_FAILED`
+
+  Do not return any of these codes after the bet has been deducted.
 </Warning>
 
 ## Examples
@@ -89,13 +101,13 @@ Your server must respond with HTTP 200 and a JSON body containing the following 
 ```json Request
 {
   "command": "bet",
-  "transactionId": "SP215202",
+  "transactionId": 7933428939362304,
   "playerId": "player_88888",
-  "roundId": "65215842315484512",
+  "roundId": 65215842315484512,
   "providerId": 1,
   "gameCode": 655,
   "amount": 10,
-  "isBonusBusy": false,
+  "isBonusBuy": false,
   "bonusId": 0,
   "timestamp": 1586335186372
 }

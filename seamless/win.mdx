@@ -2,7 +2,11 @@
 title: "Win"
 ---
 
-The `win` callback is sent when a player wins a round. Your server must credit the win amount to the player's balance and return the updated balance. This operation is idempotent — if your wallet receives more than one request with the same `transactionId`, you must register the transaction only once.
+The `win `callback is sent when a player wins, and when a round ends after a separate `bet`; in the second case, the `amount` can be 0. 
+
+A `win` with amount 0 and `isRoundFinished`= `true` only closes the round. Return `OK` with the current balance.
+
+Your server must credit the win amount to the player's balance and return the updated balance. This operation is idempotent — if your wallet receives more than one request with the same `transactionId`, you must register the transaction only once.
 
 **_No need to add "Win" at the end of your callback URL; you can get the request body "command" to identify which callback is coming._**
 
@@ -16,7 +20,7 @@ The `win` callback is sent when a player wins a round. Your server must credit t
   Always `"win"` for this callback type.
 </ParamField>
 
-<ParamField body="transactionId" type="long" required>
+<ParamField body="transactionId" type="integer(64bit)" required>
   Unique reference of the transaction created in our system. Use this to enforce idempotency.
 </ParamField>
 
@@ -24,7 +28,7 @@ The `win` callback is sent when a player wins a round. Your server must credit t
   Unique identifier of the player from your system.
 </ParamField>
 
-<ParamField body="roundId" type="long" required>
+<ParamField body="roundId" type="integer(64bit)" required>
   Unique reference of the game round.
 </ParamField>
 
@@ -74,7 +78,7 @@ Your server must respond with HTTP 200 and a JSON body containing the following 
 | `ERR_UNKNOWN` | Internal server error |
 
 <Warning>
-  Your response must be returned within **4 seconds**. If the request times out or returns an error, we will automatically retry the request up to **2 more times**.
+  Respond within **20 seconds**. If the request times out, the HTTP status is not 200, the body cannot be parsed, or `statusCode` is `ERR_UNKNOWN`, we resend the same request with the same `transactionId` up to **10 more times**, at least 10 seconds apart. Any other error status is final and is not retried.<br />Credit each `transactionId` only once. If it has already been credited, return `OK` with the current balance.
 </Warning>
 
 ## Examples
@@ -84,9 +88,9 @@ Your server must respond with HTTP 200 and a JSON body containing the following 
 ```json Request
 {
   "command": "win",
-  "transactionId": "SP215202",
+  "transactionId": 7933428939362304,
   "playerId": "1101",
-  "roundId": "65215842315484512",
+  "roundId": 65215842315484512,
   "providerId": 1,
   "gameCode": 655,
   "amount": 100,

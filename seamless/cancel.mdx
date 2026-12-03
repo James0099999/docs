@@ -2,7 +2,7 @@
 title: "Cancel"
 ---
 
-The `cancel` callback is sent when a player's bet fails to complete — due to network issues, timeouts, or system errors. Your server must refund the full bet amount back to the player's balance to ensure account accuracy. This operation is idempotent — if your wallet receives more than one request with the same `transactionId`, you must register the refund only once.
+The `cancel` callback is sent when a player's bet fails to complete — due to network issues, timeouts, or system errors. Your server must reverse the original transaction: refund the bet for a `bet,`   or refund the bet and take back the win for a `betwin`. This operation is idempotent — if your wallet receives more than one request with the same `transactionId`, you must register the refund only once.
 
 **_No need to add "Cancel" at the end of your callback URL; you can get the request body "command" to identify which callback is coming._**
 
@@ -16,15 +16,15 @@ The `cancel` callback is sent when a player's bet fails to complete — due to n
   Always `"cancel"` for this callback type.
 </ParamField>
 
-<ParamField body="transactionId" type="long" required>
-  Unique reference of this cancel transaction created in our system. Use this to enforce idempotency.
+<ParamField body="transactionId" type="integer(64bit)" required>
+  The transaction id of the original `bet` or `betwin `to cancel.
 </ParamField>
 
 <ParamField body="playerId" type="string" required>
   Unique identifier of the player from your system.
 </ParamField>
 
-<ParamField body="roundId" type="long" required>
+<ParamField body="roundId" type="integer(64bit)" required>
   Unique reference of the game round.
 </ParamField>
 
@@ -64,12 +64,10 @@ Your server must respond with HTTP 200 and a JSON body containing the following 
 | `ERR_UNKNOWN` | Internal server error |
 
 <Warning>
-  Your response must be returned within **4 seconds**. If the request times out or returns an error, we will automatically retry the request up to **2 more times**.
-</Warning>
+  Respond within 20 seconds. If the request times out, the HTTP status is not 200, the body cannot be parsed, or `statusCode` is `ERR_UNKNOWN`, we resend the same request up to 10 more times (11 in total), at least 10 seconds apart.
 
-<Tip>
-  Use `referenceId` to locate the original bet in your database. If the bet was never recorded (e.g., your system never received it), you can safely return `OK` with the player's current balance — there is nothing to refund.
-</Tip>
+  `OK`, `ERR_TRANSACTION_DOES_NOT_EXIST`, and `ERR_TRANSACTION_ROLLED_BACK` complete the cancellation. Any other error status is final and is not retried.
+</Warning>
 
 ## Examples
 
@@ -78,10 +76,9 @@ Your server must respond with HTTP 200 and a JSON body containing the following 
 ```json Request
 {
   "command": "cancel",
-  "transactionId": "SP215202",
-  "referenceId": "SP215201",
+  "transactionId": 7933428939362304,
   "playerId": "1101",
-  "roundId": "65215842315484512",
+  "roundId": 65215842315484512,
   "providerId": 1,
   "gameCode": 655,
   "timestamp": 1586335186372
