@@ -2,7 +2,7 @@
 title: "Bonus Call Register"
 ---
 
-The register endpoint starts a bonus campaign for a specific player. You specify whether it's a Free Spin Bonus (predefined free spins) or a Regular Bonus Call (a guaranteed winning amount). Only one active bonus call can run per player at a time. Once the bonus completes in one of the configured games, it will not be triggered again for any other game in the same registration.
+The register endpoint starts a bonus campaign for a specific player. You specify whether it's a Free Spin Bonus (predefined free spins) or a Regular Bonus Call (a guaranteed winning amount). Once the bonus completes in one of the configured games, it will not be triggered again for any other game in the same registration.
 
 ## Request
 
@@ -19,7 +19,9 @@ The register endpoint starts a bonus campaign for a specific player. You specify
 ### Request body
 
 <ParamField body="platformId" type="string" required>
-  Your own unique identifier for this bonus request.
+  Your own unique identifier for this bonus request. 
+
+  1–50 characters: A–Z, a–z, 0–9 and hyphen (-). Underscore is not allowed. Must be unique; a duplicate returns `VALIDATION_ERROR`.
 </ParamField>
 
 <ParamField body="providerId" type="number" required>
@@ -38,7 +40,7 @@ The register endpoint starts a bonus campaign for a specific player. You specify
   The type of bonus to register.
 
   - `1` — Free Spin Bonus. The player receives a set number of free spins; `callAmount` acts as the maximum win cap. Available for Pragmatic Play only.
-  - `2` — Regular Bonus Call. The player is guaranteed to win the `callAmount` by the end of the campaign. This Regular Bonus is not active at the moment. Only Free Spin Bonus is available at the moment.
+  - `2` — Regular Bonus Call. The player is guaranteed to win the `callAmount` by the end of the campaign. This Regular Bonus is not active at the moment. Only Free Spin Bonus is available at the moment. 
 </ParamField>
 
 <ParamField body="callAmount" type="number" required>
@@ -49,7 +51,7 @@ The register endpoint starts a bonus campaign for a specific player. You specify
 </ParamField>
 
 <ParamField body="expireAt" type="string" required>
-  The timestamp at which the bonus expires, in `YYYY-MM-DD HH:mm:ss` format (e.g., `"2026-12-01 23:59:59"`).
+  The timestamp at which the bonus expires, in `YYYY-MM-DD HH:mm:ss` format (e.g., `"2026-12-01 23:59:59"`). UTC timezone
 </ParamField>
 
 <ParamField body="metaData" type="object">
@@ -74,7 +76,7 @@ curl --request POST \
   --header 'Authorization: Bearer <API_TOKEN>' \
   --header 'Content-Type: application/json' \
   --data '{
-    "issueId": "promo_oct_001",
+    "platformId": "promo-oct-001",
     "providerId": 1,
     "gameId": 655,
     "playerId": "player_88888",

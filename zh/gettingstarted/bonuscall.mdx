@@ -9,10 +9,10 @@ Bonus Call 功能可让你为玩家的当前游戏会话临时发放奖励。无
 我们支持两种 Bonus Call。请按需求选择：是提供零风险旋转，还是保证特定赢奖结果。
 
 <Tabs>
-  <Tab title="Free Spin Bonus（免费旋转奖励）">
+  <Tab title="Free Spin （免费旋转奖励）">
     向玩家发放指定游戏上的固定次数免费旋转。旋转由游戏引擎正常结算，与普通旋转相同，但不会扣玩家钱包——赢奖会自动入账。
 
-    **_Free Spin Bonus 目前仅支持 Pragmatic Play 游戏_**
+    **_Free Spin 目前仅支持 Pragmatic Play 游戏_**
 
    主要特点：
 
@@ -24,10 +24,10 @@ Bonus Call 功能可让你为玩家的当前游戏会话临时发放奖励。无
 
     **典型场景:** 欢迎促销、新手引导、流失玩家召回激励。
   </Tab>
-  <Tab title="Regular Bonus Call（常规 Bonus Call）">
+  <Tab title="Regular（常规 Bonus Call）">
 保证玩家获得指定赢奖金额，并通过真实对局执行发放，而非直接钱包加款。系统会运行真实旋转（含普通旋转及触发的奖励局），直到达到预设目标赢奖金额。
 
-    **_Regular Bonus Call 暂未开放，即将推出。_**
+    **_Regular  暂未开放，即将推出。_**
 
     主要特点：
 
@@ -52,7 +52,7 @@ Bonus Call 功能可让你为玩家的当前游戏会话临时发放奖励。无
 
 ## 对比
 
-| 功能	 | Free Spin Bonus | Regular Bonus Call |
+| 功能 | Free Spin | Regular |
 | :-- | :-- | :-- |
 | 使用钱包余额 | No | Yes |
 | 保证结果 | No (win depends on spin results) | Yes (target win amount) |
@@ -65,7 +65,7 @@ Bonus Call 功能可让你为玩家的当前游戏会话临时发放奖励。无
 
 **注册 bonus call**
 
-调用 `POST /v1/bonus-call/register` 为玩家发起奖励。请求中需指定奖励类型（`FreeSpin` 或 `Regular`），以及对应参数——Free Spin Bonus 需旋转次数与投注额，Regular Bonus Call 需目标赢奖金额。注册后，奖励会在玩家当前或下一局游戏会话中生效。
+调用 `POST /v1/bonus-call/register` 为玩家发起奖励。请求中需指定奖励类型（`FreeSpin` 或 `Regular`），以及对应参数——Free Spin 需旋转次数与投注额，Regular 需目标赢奖金额。注册后，奖励会在玩家当前或下一局游戏会话中生效。
 
 
 **取消  bonus call**
@@ -77,20 +77,20 @@ Bonus Call 功能可让你为玩家的当前游戏会话临时发放奖励。无
 ## Bonus call 生命周期规则
 
 <AccordionGroup>
-  <Accordion title="Free Spin Bonus lifecycle">
-    Free Spin Bonus 在注册时设定过期时间。
+  <Accordion title="Free Spin lifecycle">
+    Free Spin 在注册时设定过期时间。
 
     - 若玩家在过期前未用完全部免费旋转，系统会自动将奖励标记为过期
     - 过期时剩余未使用旋转作废，且无法恢复
     - 过期前已使用旋转产生的赢奖不受影响，仍保留在玩家钱包中
   </Accordion>
 
-  <Accordion title="Regular Bonus Call lifecycle">
-    Regular Bonus Call 会一直保持有效，直至满足以下任一条件：
+  <Accordion title="Regular lifecycle">
+    Regular  会一直保持有效，直至满足以下任一条件：
 
     - 通过游戏对局已向玩家发放全部目标赢奖金额，或
     - 在目标达成前到达过期时间
 
-    生效期间，奖励须自然完成，或通过 `POST /v1/bonus-call/cancel` 手动取消。未完成的 Regular Bonus Call 到期后，系统会自动关闭。
+    生效期间，奖励须自然完成，或通过 `POST /v1/bonus-call/cancel` 手动取消。未完成的 Regular 到期后，系统会自动关闭。
   </Accordion>
 </AccordionGroup>

@@ -9,10 +9,10 @@ The Bonus Call feature lets you apply temporary bonuses to a player's active gam
 We support two distinct types of bonus calls. Choose based on whether you want to offer risk-free spins or guarantee a specific winning outcome.
 
 <Tabs>
-  <Tab title="Free Spin Bonus">
-    A Free Spin Bonus grants a player a fixed number of free spins on a specific game. The spins are played out through the game engine just like normal spins, but the player's wallet is never charged — any wins are credited to their wallet automatically.
+  <Tab title="Free Spin">
+    A Free Spin grants a player a fixed number of free spins on a specific game. The spins are played out through the game engine just like normal spins, but the player's wallet is never charged — any wins are credited to their wallet automatically.
 
-    **_Free Spin Bonus is available for only Pragmatic Play games._**
+    **_Free Spin is available for only Pragmatic Play games._**
 
     Key characteristics:
 
@@ -24,7 +24,7 @@ We support two distinct types of bonus calls. Choose based on whether you want t
 
     **Typical use cases:** welcome promotions, onboarding campaigns, re-engagement incentives for lapsed players.
   </Tab>
-  <Tab title="Regular Bonus Call">
+  <Tab title="Regular">
     A Regular Bonus Call guarantees a specific winning amount for a player, delivered through actual gameplay execution rather than a direct wallet credit. The system runs real spins — including normal spins and any triggered bonus rounds — until the predefined target winning amount is reached.
 
     **_Regular Bonus Call is not available at the moment, but will be coming soon._**
@@ -52,7 +52,7 @@ We support two distinct types of bonus calls. Choose based on whether you want t
 
 ## Comparison
 
-| Feature | Free Spin Bonus | Regular Bonus Call |
+| Feature | Free Spin | Regular |
 | :-- | :-- | :-- |
 | Wallet balance used | No | Yes |
 | Guaranteed outcome | No (win depends on spin results) | Yes (target win amount) |
@@ -65,7 +65,7 @@ We support two distinct types of bonus calls. Choose based on whether you want t
 
 **Registering a bonus call**
 
-Call `POST /v1/bonus-call/register` to initiate a bonus for a player. In the request, specify the bonus type (`FreeSpin` or `Regular`) along with the required parameters for that type — spin count and bet amount for Free Spin Bonus, or target winning amount for Regular Bonus Call. Once registered, the bonus becomes active for the player's current or next game session.
+Call `POST /v1/bonus-call/register` to initiate a bonus for a player. In the request, specify the bonus type (`FreeSpin` or `Regular`) along with the required parameters for that type — spin count and bet amount for Free Spin , or target winning amount for Regular . Once registered, the bonus becomes active for the player's current or next game session.
 
 **Canceling a bonus call**
 
@@ -76,7 +76,7 @@ See the [Register Bonus](https://docs.igamingace.com/mainapi/bonus-call-register
 ## Bonus call lifecycle rules
 
 <AccordionGroup>
-  <Accordion title="Free Spin Bonus lifecycle">
+  <Accordion title="Free Spin lifecycle">
     Free Spin Bonuses have a predefined expiration time set at the time of registration.
 
     - If the player does not use all of their free spins before the expiration time, the bonus is automatically expired by the system
@@ -84,12 +84,12 @@ See the [Register Bonus](https://docs.igamingace.com/mainapi/bonus-call-register
     - Wins from spins used before expiration are unaffected and remain credited to the player's wallet
   </Accordion>
 
-  <Accordion title="Regular Bonus Call lifecycle">
-    A Regular Bonus Call remains active until one of two conditions is met:
+  <Accordion title="Regular lifecycle">
+    A Regular remains active until one of two conditions is met:
 
     - The **full target winning amount** has been delivered to the player through gameplay, or
     - The bonus reaches its **expiration time** before the target is met
 
-    While active, the bonus must either complete naturally or be manually canceled via `POST /v1/bonus-call/cancel`. An incomplete Regular Bonus Call that reaches its expiration will be closed by the system automatically.
+    While active, the bonus must either complete naturally or be manually canceled via `POST /v1/bonus-call/cancel`. An incomplete Regular that reaches its expiration will be closed by the system automatically.
   </Accordion>
 </AccordionGroup>
