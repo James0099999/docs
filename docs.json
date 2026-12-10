@@ -39,6 +39,7 @@
                   "mainapi/game-list",
                   "mainapi/game-launch",
                   "mainapi/rtp-change",
+                  "mainapi/playerinfo",
                   "mainapi/bonus-call-register",
                   "mainapi/bonus-call-cancel"
                 ]
@@ -84,6 +85,7 @@
                   "zh/mainapi/game-list",
                   "zh/mainapi/game-launch",
                   "zh/mainapi/rtp-change",
+                  "zh/mainapi/playerinfo",
                   "zh/mainapi/bonus-call-register",
                   "zh/mainapi/bonus-call-cancel"
                 ]

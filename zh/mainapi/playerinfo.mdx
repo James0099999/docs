@@ -1,0 +1,150 @@
+---
+title: "Player Info "
+---
+
+此接口返回玩家的“主播标识”（streamer flag）及“返还率”（RTP）设置。运营商可通过该接口查看系统为特定玩家所存储的“游戏启动”（Game Launch）与“返还率变更”（RTP Change）相关配置，并确认各游戏提供商实际采用的返还率数值。
+
+## Request
+
+```bash
+POST /v1/player/info
+```
+
+### Headers
+
+| Name | Value |
+| :-- | :-- |
+| `Authorization` | `Bearer <API_TOKEN>` |
+| `Content-Type` | `application/json` |
+| `Accept` | `application/json` |
+
+### Request Body
+
+<ParamField body="playerId" type="string" required>
+  您系统中玩家的唯一标识符。 长度：1–50 个字符；允许的字符：A–Z、a–z、0–9、\_
+</ParamField>
+
+## Example Request
+
+```bash
+curl --request POST \
+  --url https://api.gamecompany.com/v1/player/info \
+  --header "Authorization: Bearer <API_TOKEN>" \
+  --header "Accept: application/json" \
+  --header "Content-Type: application/json" \
+  --data '{
+    "playerId": "playerId_onOperatorSide"
+  }'
+```
+
+## Response
+
+### Example Response
+
+```json
+//player rate set
+{
+  "data": {
+    "playerId": "player_001",
+    "isStreamer": false,
+    "payoutRate": 88.5,
+    "effectivePayoutRates": [
+      { "providerId": 1, "payoutRate": 88.5, "source": "player" },
+      { "providerId": 2, "payoutRate": 88.5, "source": "player" }
+    ]
+  },
+  "success": true,
+  "message": "OK"
+}
+```
+
+```json
+//no player rate (agent rate used)
+{
+  "data": {
+    "playerId": "player_002",
+    "isStreamer": false,
+    "payoutRate": null,
+    "effectivePayoutRates": [
+      { "providerId": 1, "payoutRate": 92.0, "source": "agent" },
+      { "providerId": 2, "payoutRate": 95.0, "source": "agent" }
+    ]
+  },
+  "success": true,
+  "message": "OK"
+}
+```
+
+```json
+//streamer
+//For a streamer, payoutRate shows the stored value, 
+//but it does not apply to the streamer's games.
+{
+  "data": {
+    "playerId": "streamer_01",
+    "isStreamer": true,
+    "payoutRate": 70.0,
+    "effectivePayoutRates": null
+  },
+  "success": true,
+  "message": "OK"
+}
+```
+
+## Error codes
+
+| Status code | Description | message |
+| :-- | :-- | --- |
+| `TOKEN_NOT_FOUND` | `缺少 Authorization 标头` | Authorization header missing |
+| `TOKEN_INVALID` | 无效的 API 令牌 | Invalid token |
+| `VALIDATION_ERROR` | `playerId 缺失或为空` | Invalid input: playerId must contain at least 1 character(s) |
+| `VALIDATION_ERROR` | `playerId 包含无效字符或长度过长` | Invalid playerId. It must be 1–50 characters in length and consist of alphanumeric characters and underscores only (A-Z, 0-9, \_). |
+| `VALIDATION_ERROR` | 玩家不存在（从未启动过游戏） | The specified player could not be found. |
+
+### Response Fields
+
+<ResponseField name="success" type="bool">
+  指示请求是否已成功处理。
+</ResponseField>
+
+<ResponseField name="message" type="string">
+  请求结果消息（例如 `"OK"`）。
+</ResponseField>
+
+<ResponseField name="code" type="string">
+  错误代码。仅在发生错误时返回。
+</ResponseField>
+
+<ResponseField name="data" type="object">
+  玩家信息。仅在成功时返回。
+
+  <Expandable title="data[]">
+    <ResponseField name="playerId" type="string">
+      Player ID
+    </ResponseField>
+
+    <ResponseField name="isStreamer" type="boolean">
+      玩家是否为直播主。该字段在游戏首次启动并创建玩家时设定；后续启动不会对其进行更改。
+    </ResponseField>
+
+    <ResponseField name="payoutRate" type="number or null">
+      玩家专属的赔付率（payout rate），由“游戏启动”（Game Launch）或“RTP 变更”（RTP Change）操作设定。若值为 `null`，则表示未设定玩家专属赔付率，系统将采用代理的赔付率设置。
+    </ResponseField>
+
+    <ResponseField name="effectivePayoutRates" type="array or null">
+      针对您账户下可用的每个服务提供商，实际适用的费率。对于直播方（streamers），此字段为 `null`，因为直播方始终采用固定费率。
+    </ResponseField>
+
+    <ResponseField name="effectivePayoutRates[].providerId" type="integer">
+      Provider ID (`1` = Pragmatic Play, `2` = PG Soft)
+    </ResponseField>
+
+    <ResponseField name="effectivePayoutRates[].payoutRate" type="number">
+      该服务提供方所适用的费率
+
+      <ResponseField name="effectivePayoutRates[].source" type="string">
+        `player`：玩家自身的费率。`agent`：您账户针对该服务提供商的费率。
+      </ResponseField>
+    </ResponseField>
+  </Expandable>
+</ResponseField>

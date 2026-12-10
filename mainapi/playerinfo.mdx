@@ -1,0 +1,152 @@
+---
+title: "Player Info"
+---
+
+This endpoint returns a player's streamer flag and payout rate (RTP) settings. Operators can use it to check what Game Launch and RTP Change have stored for a player, and which rate each provider actually uses.
+
+## Request
+
+```bash
+POST /v1/player/info
+```
+
+### Headers
+
+| Name | Value |
+| :-- | :-- |
+| `Authorization` | `Bearer <API_TOKEN>` |
+| `Content-Type` | `application/json` |
+| `Accept` | `application/json` |
+
+### Request Body
+
+<ParamField body="playerId" type="string" required>
+  Your unique identifier for the player on your system.
+
+  Length:1–50 characters; Allowed characters: A–Z, a–z, 0–9, \_
+</ParamField>
+
+## Example Request
+
+```bash
+curl --request POST \
+  --url https://api.gamecompany.com/v1/player/info \
+  --header "Authorization: Bearer <API_TOKEN>" \
+  --header "Accept: application/json" \
+  --header "Content-Type: application/json" \
+  --data '{
+    "playerId": "playerId_onOperatorSide"
+  }'
+```
+
+## Response
+
+### Example Response
+
+```json
+//player rate set
+{
+  "data": {
+    "playerId": "player_001",
+    "isStreamer": false,
+    "payoutRate": 88.5,
+    "effectivePayoutRates": [
+      { "providerId": 1, "payoutRate": 88.5, "source": "player" },
+      { "providerId": 2, "payoutRate": 88.5, "source": "player" }
+    ]
+  },
+  "success": true,
+  "message": "OK"
+}
+```
+
+```json
+//no player rate (agent rate used)
+{
+  "data": {
+    "playerId": "player_002",
+    "isStreamer": false,
+    "payoutRate": null,
+    "effectivePayoutRates": [
+      { "providerId": 1, "payoutRate": 92.0, "source": "agent" },
+      { "providerId": 2, "payoutRate": 95.0, "source": "agent" }
+    ]
+  },
+  "success": true,
+  "message": "OK"
+}
+```
+
+```json
+//streamer
+//For a streamer, payoutRate shows the stored value, 
+//but it does not apply to the streamer's games.
+{
+  "data": {
+    "playerId": "streamer_01",
+    "isStreamer": true,
+    "payoutRate": 70.0,
+    "effectivePayoutRates": null
+  },
+  "success": true,
+  "message": "OK"
+}
+```
+
+## Error codes
+
+| Status code | Description | message |
+| :-- | :-- | --- |
+| `TOKEN_NOT_FOUND` | `Authorization` header missing | Authorization header missing |
+| `TOKEN_INVALID` | Invalid API token | Invalid token |
+| `VALIDATION_ERROR` | `playerId` missing or empty | Invalid input: playerId must contain at least 1 character(s) |
+| `VALIDATION_ERROR` | `playerId` has invalid characters or is too long | Invalid playerId. It must be 1–50 characters in length and consist of alphanumeric characters and underscores only (A-Z, 0-9, \_). |
+| `VALIDATION_ERROR` | Player does not exist (never launched a game) | The specified player could not be found. |
+
+### Response Fields
+
+<ResponseField name="success" type="bool">
+  Indicates whether the request was processed successfully.
+</ResponseField>
+
+<ResponseField name="message" type="string">
+  Result message of the request (e.g., `"OK"`).
+</ResponseField>
+
+<ResponseField name="code" type="string">
+  Error code. Present only on error
+</ResponseField>
+
+<ResponseField name="data" type="object">
+  Player information. Present only on success.
+
+  <Expandable title="data[]">
+    <ResponseField name="playerId" type="string">
+      Player ID
+    </ResponseField>
+
+    <ResponseField name="isStreamer" type="boolean">
+      Whether the player is a streamer. Set when Game Launch first creates the player. Later launches do not change it.
+    </ResponseField>
+
+    <ResponseField name="payoutRate" type="number or null">
+      The player's own payout rate, set by Game Launch or RTP Change. `null` means no player rate is set, and the agent's rate is used. 
+    </ResponseField>
+
+    <ResponseField name="effectivePayoutRates" type="array or null">
+      The rate actually used for each provider available to your account. `null` for streamers, because streamers always play with a fixed rate.
+    </ResponseField>
+
+    <ResponseField name="effectivePayoutRates[].providerId" type="integer">
+      Provider ID (`1` = Pragmatic Play, `2` = PG Soft)
+    </ResponseField>
+
+    <ResponseField name="effectivePayoutRates[].payoutRate" type="number">
+      The rate used for that provider
+
+      <ResponseField name="effectivePayoutRates[].source" type="string">
+        `player`: the player's own rate. `agent`: your account's rate for that provider.
+      </ResponseField>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
